@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta content="text/html; charset=utf-8" http-equiv="content-type"/>
+<title>Sparse Routing for Tiny Transformers</title>
+<!--Generated on Mon Mar  4 10:00:00 2024 by LaTeXML (version 0.8.7) http://dlmf.nist.gov/LaTeXML/.-->
+<link href="/static/browse/0.3.4/css/ar5iv.0.7.9.min.css" rel="stylesheet" type="text/css"/>
+<script src="/static/browse/0.3.4/js/addons_new.js"></script>
+<base href="/html/2403.01234v2/"/></head>
+<body>
+<nav class="ltx_page_navbar">
+<nav class="ltx_TOC">
+<ol class="ltx_toclist">
+<li class="ltx_tocentry ltx_tocentry_section"><a class="ltx_ref" href="https://arxiv.org/html/2403.01234v2#S1" title="In Sparse Routing"><span class="ltx_text ltx_ref_title"><span class="ltx_tag ltx_tag_ref">1 </span>Introduction</span></a></li>
+</ol></nav>
+</nav>
+<div class="ltx_page_main">
+<div class="ltx_page_content">
+<div id="target-section" class="section"><a id="license-tr" href="https://info.arxiv.org/help/license/index.html#licenses-available">License: CC BY 4.0</a><div id="watermark-tr">arXiv:2403.01234v2 [cs.LG] 04 Mar 2024</div></div>
+<article class="ltx_document ltx_authors_1line">
+<h1 class="ltx_title ltx_title_document">Sparse Routing for Tiny Transformers<span class="ltx_note ltx_role_thanks" id="id1"><sup class="ltx_note_mark">†</sup><span class="ltx_note_outer"><span class="ltx_note_content"><sup class="ltx_note_mark">†</sup><span class="ltx_note_type">thanks: </span>Work done during an internship.</span></span></span></h1>
+<div class="ltx_authors">
+<span class="ltx_creator ltx_role_author">
+<span class="ltx_personname">Ada Lovelace<sup class="ltx_sup" id="id2.1">1</sup>
+</span><span class="ltx_author_notes">
+<span class="ltx_contact ltx_role_affiliation">Analytical Engines Institute</span>
+<span class="ltx_contact ltx_role_email"><a href="mailto:ada@example.org">ada@example.org</a></span></span></span>
+<span class="ltx_author_before">  </span><span class="ltx_creator ltx_role_author">
+<span class="ltx_personname">Alan M. Turing<sup class="ltx_sup" id="id3.1">2</sup><br class="ltx_break"/>University of Somewhere
+</span></span>
+</div>
+<div class="ltx_abstract">
+<h6 class="ltx_title ltx_title_abstract">Abstract</h6>
+<p class="ltx_p" id="id4.id1">We study routing with <math alttext="k" class="ltx_Math" display="inline" id="id4.id1.m1.1"><semantics id="id4.id1.m1.1a"><mi id="id4.id1.m1.1.1" xref="id4.id1.m1.1.1.cmml">k</mi><annotation-xml encoding="MathML-Content" id="id4.id1.m1.1b"><ci id="id4.id1.m1.1.1.cmml" xref="id4.id1.m1.1.1">𝑘</ci></annotation-xml><annotation encoding="application/x-tex" id="id4.id1.m1.1c">k</annotation></semantics></math> experts and show it costs $5 less.</p>
+</div>
+<section class="ltx_section" id="S1">
+<h2 class="ltx_title ltx_title_section">
+<span class="ltx_tag ltx_tag_section">1 </span>Introduction</h2>
+<div class="ltx_para" id="S1.p1">
+<p class="ltx_p" id="S1.p1.1">Transformers <cite class="ltx_cite ltx_citemacro_cite">[<a class="ltx_ref" href="https://arxiv.org/html/2403.01234v2#bib.bib1" title="">1</a>, <a class="ltx_ref" href="https://arxiv.org/html/2403.01234v2#bib.bib2" title="">2</a>]</cite> are <span class="ltx_text ltx_font_bold">large</span> and <em class="ltx_emph ltx_font_italic">slow</em><span class="ltx_note ltx_role_footnote" id="footnote1"><sup class="ltx_note_mark">1</sup><span class="ltx_note_outer"><span class="ltx_note_content"><sup class="ltx_note_mark">1</sup><span class="ltx_tag ltx_tag_note">1</span>Code at <a class="ltx_ref ltx_url ltx_font_typewriter" href="https://example.org/code" title="">https://example.org/code</a>.</span></span></span>. See Section <a class="ltx_ref" href="https://arxiv.org/html/2403.01234v2#S2" title="2 Method ‣ Sparse Routing"><span class="ltx_text ltx_ref_tag">2</span></a> and the <a class="ltx_ref ltx_href" href="https://example.org/project" title="">project page</a>. An undefined macro <span class="ltx_ERROR undefined">\foo</span> appears here.</p>
+</div>
+<div class="ltx_para" id="S1.p2">
+<p class="ltx_p" id="S1.p2.1">Our contributions:</p>
+<ul class="ltx_itemize" id="S1.I1">
+<li class="ltx_item" id="S1.I1.i1" style="list-style-type:none;">
+<span class="ltx_tag ltx_tag_item">•</span>
+<div class="ltx_para" id="S1.I1.i1.p1">
+<p class="ltx_p" id="S1.I1.i1.p1.1">A routing rule with cost <math alttext="O(n\log n)" class="ltx_Math" display="inline" id="S1.I1.i1.p1.1.m1.1"><semantics><mrow><mi>O</mi><mo>(</mo><mi>n</mi><mi>log</mi><mi>n</mi><mo>)</mo></mrow><annotation encoding="application/x-tex">O(n\log n)</annotation></semantics></math>.</p>
+</div>
+</li>
+<li class="ltx_item" id="S1.I1.i2" style="list-style-type:none;">
+<span class="ltx_tag ltx_tag_item">•</span>
+<div class="ltx_para" id="S1.I1.i2.p1">
+<p class="ltx_p" id="S1.I1.i2.p1.1">Two findings:</p>
+<ol class="ltx_enumerate" id="S1.I1.i2.I1">
+<li class="ltx_item" id="S1.I1.i2.I1.i1" style="list-style-type:none;">
+<span class="ltx_tag ltx_tag_item">1.</span>
+<div class="ltx_para"><p class="ltx_p">Sparsity helps.</p></div>
+</li>
+<li class="ltx_item" id="S1.I1.i2.I1.i2" style="list-style-type:none;">
+<span class="ltx_tag ltx_tag_item">2.</span>
+<div class="ltx_para"><p class="ltx_p">Depth hurts.</p></div>
+</li>
+</ol>
+</div>
+</li>
+</ul>
+</div>
+</section>
+<section class="ltx_section" id="S2">
+<h2 class="ltx_title ltx_title_section">
+<span class="ltx_tag ltx_tag_section">2 </span>Method</h2>
+<section class="ltx_subsection" id="S2.SS1">
+<h3 class="ltx_title ltx_title_subsection">
+<span class="ltx_tag ltx_tag_subsection">2.1 </span>Routing with <math alttext="\alpha" class="ltx_Math" display="inline"><semantics><mi>α</mi><annotation encoding="application/x-tex">\alpha</annotation></semantics></math>-gates</h3>
+<div class="ltx_para" id="S2.SS1.p1">
+<p class="ltx_p" id="S2.SS1.p1.1">The loss is</p>
+<table class="ltx_equation ltx_eqn_table" id="S2.E1">
+<tbody><tr class="ltx_equation ltx_eqn_row ltx_align_baseline">
+<td class="ltx_eqn_cell ltx_eqn_center_padleft"></td>
+<td class="ltx_eqn_cell ltx_align_center"><math alttext="\mathcal{L}=\sum_{i=1}^{n}\ell(x_{i})+%&#10;\lambda\|w\|_{1}," class="ltx_Math" display="block" id="S2.E1.m1.1"><semantics><mi>L</mi><annotation encoding="application/x-tex">\mathcal{L}=\sum_{i=1}^{n}\ell(x_{i})+\lambda\|w\|_{1},</annotation></semantics></math></td>
+<td class="ltx_eqn_cell ltx_eqn_center_padright"></td>
+<td class="ltx_eqn_cell ltx_eqn_eqno ltx_align_middle ltx_align_right" rowspan="1"><span class="ltx_tag ltx_tag_equation ltx_align_right">(1)</span></td>
+</tr></tbody>
+</table>
+<p class="ltx_p" id="S2.SS1.p1.2">where <math alttext="\lambda&gt;0" class="ltx_Math" display="inline"><semantics><mi>λ</mi><annotation encoding="application/x-tex">\lambda&gt;0</annotation></semantics></math>. We also have</p>
+<table class="ltx_equationgroup ltx_eqn_align ltx_eqn_table" id="S2.EGx1">
+<tbody id="S2.E2"><tr class="ltx_equation ltx_eqn_row ltx_align_baseline">
+<td class="ltx_eqn_cell ltx_eqn_center_padleft"></td>
+<td class="ltx_td ltx_align_right ltx_eqn_cell"><math alttext="\displaystyle a" class="ltx_Math" display="inline"><semantics><mi>a</mi><annotation encoding="application/x-tex">\displaystyle a</annotation></semantics></math></td>
+<td class="ltx_td ltx_align_left ltx_eqn_cell"><math alttext="\displaystyle=b+c," class="ltx_Math" display="inline"><semantics><mi>b</mi><annotation encoding="application/x-tex">\displaystyle=b+c,</annotation></semantics></math></td>
+<td class="ltx_eqn_cell ltx_eqn_center_padright"></td>
+<td class="ltx_eqn_cell ltx_eqn_eqno ltx_align_middle ltx_align_right" rowspan="1"><span class="ltx_tag ltx_tag_equation ltx_align_right">(2)</span></td>
+</tr></tbody>
+<tbody id="S2.E3"><tr class="ltx_equation ltx_eqn_row ltx_align_baseline">
+<td class="ltx_eqn_cell ltx_eqn_center_padleft"></td>
+<td class="ltx_td ltx_align_right ltx_eqn_cell"><math alttext="\displaystyle d" class="ltx_Math" display="inline"><semantics><mi>d</mi><annotation encoding="application/x-tex">\displaystyle d</annotation></semantics></math></td>
+<td class="ltx_td ltx_align_left ltx_eqn_cell"><math alttext="\displaystyle=e." class="ltx_Math" display="inline"><semantics><mi>e</mi><annotation encoding="application/x-tex">\displaystyle=e.</annotation></semantics></math></td>
+<td class="ltx_eqn_cell ltx_eqn_center_padright"></td>
+<td class="ltx_eqn_cell ltx_eqn_eqno ltx_align_middle ltx_align_right" rowspan="1"><span class="ltx_tag ltx_tag_equation ltx_align_right">(3)</span></td>
+</tr></tbody>
+</table>
+</div>
+<div class="ltx_theorem ltx_theorem_theorem" id="Thm1">
+<h6 class="ltx_title ltx_runin ltx_title_theorem">
+<span class="ltx_tag ltx_tag_theorem"><span class="ltx_text ltx_font_bold">Theorem 1</span></span><span class="ltx_text ltx_font_bold">.</span>
+</h6>
+<div class="ltx_para" id="Thm1.p1">
+<p class="ltx_p" id="Thm1.p1.1"><span class="ltx_text ltx_font_italic">The router converges for all <math alttext="|x|&lt;1" class="ltx_Math" display="inline"><semantics><mi>x</mi><annotation encoding="application/x-tex">|x|&lt;1</annotation></semantics></math>.</span></p>
+</div>
+</div>
+<div class="ltx_proof" id="S2.SS1.1">
+<h6 class="ltx_title ltx_runin ltx_font_italic ltx_title_proof">Proof.</h6>
+<div class="ltx_para" id="S2.SS1.1.p1">
+<p class="ltx_p" id="S2.SS1.1.p1.1">Immediate from (<a class="ltx_ref" href="https://arxiv.org/html/2403.01234v2#S2.E1" title="In 2.1 Routing"><span class="ltx_text ltx_ref_tag">1</span></a>). ∎</p>
+</div>
+</div>
+<figure class="ltx_figure" id="S2.F1"><img alt="Refer to caption" class="ltx_graphics ltx_centering ltx_img_landscape" height="287" id="S2.F1.g1" src="x1.png" width="598"/>
+<figcaption class="ltx_caption ltx_centering"><span class="ltx_tag ltx_tag_figure">Figure 1: </span>Overview of the router. Tokens flow <span class="ltx_text ltx_font_italic">left to right</span>.</figcaption>
+</figure>
+<div class="ltx_listing ltx_lstlisting ltx_lst_language_Python ltx_listing" id="LST1">
+<div class="ltx_listing_data"><a download="" href="data:text/plain;base64,ZGVmIHJvdXRlKHgpOgogICAgcmV0dXJuIHggKiAyCg==">⬇</a></div>
+<div class="ltx_listingline" id="lstnumberx1"><span class="ltx_text ltx_lst_keyword">def</span><span class="ltx_text ltx_lst_space"> </span>route(x):</div>
+<div class="ltx_listingline" id="lstnumberx2"><span class="ltx_text ltx_lst_space">    </span>return x * 2</div>
+</div>
+</section>
+</section>
+<section class="ltx_section" id="S3">
+<h2 class="ltx_title ltx_title_section">
+<span class="ltx_tag ltx_tag_section">3 </span>Experiments</h2>
+<div class="ltx_para" id="S3.p1">
+<p class="ltx_p" id="S3.p1.1">Results are in Table <a class="ltx_ref" href="https://arxiv.org/html/2403.01234v2#S3.T1" title="Table 1"><span class="ltx_text ltx_ref_tag">1</span></a>, following <cite class="ltx_cite ltx_citemacro_citet">Vaswani et al. (<a class="ltx_ref" href="https://arxiv.org/html/2403.01234v2#bib.bib1" title="">2017</a>)</cite>.</p>
+</div>
+<figure class="ltx_table" id="S3.T1">
+<figcaption class="ltx_caption ltx_centering"><span class="ltx_tag ltx_tag_table">Table 1: </span>Accuracy on two benchmarks.</figcaption>
+<table class="ltx_tabular ltx_centering ltx_guessed_headers ltx_align_middle" id="S3.T1.1">
+<thead class="ltx_thead">
+<tr class="ltx_tr" id="S3.T1.1.1.1">
+<th class="ltx_td ltx_align_left ltx_th ltx_th_column ltx_th_row ltx_border_tt" id="S3.T1.1.1.1.1">Model</th>
+<th class="ltx_td ltx_align_center ltx_th ltx_th_column ltx_border_tt" id="S3.T1.1.1.1.2">GLUE</th>
+<th class="ltx_td ltx_align_center ltx_th ltx_th_column ltx_border_tt" id="S3.T1.1.1.1.3">Cost <math alttext="|C|" class="ltx_Math" display="inline"><semantics><mi>C</mi><annotation encoding="application/x-tex">|C|</annotation></semantics></math></th>
+</tr>
+</thead>
+<tbody class="ltx_tbody">
+<tr class="ltx_tr" id="S3.T1.1.2.1">
+<th class="ltx_td ltx_align_left ltx_th ltx_th_row ltx_border_t" id="S3.T1.1.2.1.1">Dense</th>
+<td class="ltx_td ltx_align_center ltx_border_t" id="S3.T1.1.2.1.2">81.2</td>
+<td class="ltx_td ltx_align_center ltx_border_t" id="S3.T1.1.2.1.3">1.0</td>
+</tr>
+<tr class="ltx_tr" id="S3.T1.1.3.2">
+<th class="ltx_td ltx_align_left ltx_th ltx_th_row ltx_border_bb" id="S3.T1.1.3.2.1">Sparse (ours)</th>
+<td class="ltx_td ltx_align_center ltx_border_bb" id="S3.T1.1.3.2.2"><span class="ltx_text ltx_font_bold" id="S3.T1.1.3.2.2.1">83.4</span></td>
+<td class="ltx_td ltx_align_center ltx_border_bb" id="S3.T1.1.3.2.3">0.4</td>
+</tr>
+</tbody>
+</table>
+</figure>
+</section>
+<div class="ltx_acknowledgements">
+<h6 class="ltx_title ltx_title_acknowledgements">Acknowledgments.</h6>
+We thank the reviewers.
+</div>
+<section class="ltx_bibliography" id="bib">
+<h2 class="ltx_title ltx_title_bibliography">References</h2>
+<ul class="ltx_biblist">
+<li class="ltx_bibitem" id="bib.bib1">
+<span class="ltx_tag ltx_role_refnum ltx_tag_bibitem">[1]</span>
+<span class="ltx_bibblock">
+A. Vaswani, N. Shazeer, and others.
+</span>
+<span class="ltx_bibblock">Attention is all you need.
+</span>
+<span class="ltx_bibblock">In <em class="ltx_emph ltx_font_italic">NeurIPS</em>, 2017. arXiv:1706.03762.
+</span>
+</li>
+<li class="ltx_bibitem" id="bib.bib2">
+<span class="ltx_tag ltx_role_refnum ltx_tag_bibitem">[2]</span>
+<span class="ltx_bibblock">
+J. Devlin et al.
+</span>
+<span class="ltx_bibblock">BERT: Pre-training of deep bidirectional transformers.
+</span>
+<span class="ltx_bibblock"><a class="ltx_ref ltx_href" href="https://doi.org/10.18653/v1/N19-1423" title="">doi:10.18653/v1/N19-1423</a>, 2019.
+</span>
+</li>
+</ul>
+</section>
+<section class="ltx_appendix" id="A1">
+<h2 class="ltx_title ltx_title_appendix">
+<span class="ltx_tag ltx_tag_appendix">Appendix A </span>Extra Results</h2>
+<div class="ltx_para" id="A1.p1">
+<p class="ltx_p" id="A1.p1.1">More numbers here.</p>
+</div>
+</section>
+</article>
+</div>
+<footer class="ltx_page_footer">
+<div class="ltx_page_logo">Generated on Mon Mar  4 10:00:00 2024 by <a class="ltx_LaTeXML_logo" href="http://dlmf.nist.gov/LaTeXML/">LaTeXML</a></div>
+</footer>
+</div>
+</body>
+</html>

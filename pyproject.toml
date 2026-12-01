@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "papermd"
+version = "0.1.0"
+description = "Extract clean, structured content from research articles: arXiv (HTML -> ar5iv -> PDF) or local PDFs. Runs locally."
+readme = "README.md"
+requires-python = ">=3.10"
+keywords = ["arxiv", "pdf", "latexml", "ar5iv", "markdown", "research", "papers"]
+dependencies = [
+    "requests>=2.31",
+    "beautifulsoup4>=4.12",
+    "lxml>=5.0",
+    "pdfplumber>=0.11",
+    "click>=8.1",
+    "platformdirs>=4.0",
+]
+
+[project.scripts]
+papermd = "papermd.cli:main"
+
+[dependency-groups]
+dev = ["pytest>=8", "markdown-it-py>=3"]  # markdown-it-py: tests render the output to prove it inert
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

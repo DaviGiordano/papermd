@@ -1,0 +1,119 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern} % drop this line to get bitmap (Type 3) fonts: tests/fixtures/onecol_type3.pdf
+\usepackage[margin=1.2in]{geometry}
+\usepackage{amsmath,amssymb,booktabs,lipsum,natbib,tcolorbox,algorithm,algorithmic}
+\usepackage[hidelinks]{hyperref}
+\title{Calibrated Uncertainty for Retrieval-Augmented Generation}
+\author{Maria Sk\l{}odowska \\ Institute of Radium \\ \texttt{maria@radium.example} \and Niels Bohr \\ Copenhagen Institute}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+Retrieval-augmented generators are often confidently wrong. We propose a post-hoc calibration procedure
+that uses the agreement between retrieved passages as a signal of reliability, and we show that it reduces
+expected calibration error by a large margin without retraining the generator. The procedure is simple
+to implement and adds negligible latency.
+\end{abstract}
+
+\section{Introduction}
+Large language models hallucinate \citep{ji2023survey}. Retrieval helps, but it does not remove the
+problem \citep{lewis2020rag,guu2020realm}. As \citet{guo2017calibration} observed for classifiers, modern
+networks are poorly calibrated, and the same holds for generators.\footnote{We use the term calibration
+in the sense of expected calibration error.} This paper asks a simple question: can we tell when a
+retrieval-augmented answer should be trusted? We answer in the affirmative and provide a straight-forward
+method that works well in practice.
+
+\begin{tcolorbox}[title=Key takeaway]
+Agreement between independently retrieved passages is a strong and cheap predictor of answer correctness,
+and it can be turned into a calibrated probability with a single temperature parameter.
+\end{tcolorbox}
+
+\lipsum[1-3]
+
+\section{Method}
+\subsection{Agreement Score}
+Given passages $p_1, \dots, p_m$ and candidate answer $a$, we define the agreement score
+\begin{align}
+s(a) &= \frac{1}{m} \sum_{j=1}^{m} \mathbf{1}\left[ a \in \operatorname{support}(p_j) \right], \\
+\hat{c}(a) &= \sigma\left( \frac{s(a) - \mu}{T} \right),
+\end{align}
+where $T$ is fitted on held-out data. Algorithm~\ref{alg:cal} summarises the procedure.
+
+\begin{algorithm}[t]
+\caption{Post-hoc calibration with passage agreement}
+\label{alg:cal}
+\begin{algorithmic}[1]
+\STATE Retrieve $m$ passages for the query
+\FOR{each candidate answer $a$}
+\STATE Compute the agreement score $s(a)$
+\ENDFOR
+\STATE Fit the temperature $T$ on a validation set
+\RETURN calibrated confidences
+\end{algorithmic}
+\end{algorithm}
+
+\lipsum[4-6]
+
+\subsection{Theoretical Motivation}
+\lipsum[7]
+
+\section{Experiments}
+Table~\ref{tab:ece} compares calibration methods on two question answering datasets.
+
+\begin{table}[h]
+\centering
+\caption{Expected calibration error (lower is better) and accuracy.}
+\label{tab:ece}
+\begin{tabular}{lrrrr}
+\toprule
+ & \multicolumn{2}{c}{NQ} & \multicolumn{2}{c}{TriviaQA} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Method & ECE & Acc. & ECE & Acc. \\
+\midrule
+Uncalibrated & 18.4 & 44.1 & 15.2 & 61.0 \\
+Temperature scaling & 9.7 & 44.1 & 8.8 & 61.0 \\
+Agreement (ours) & 3.1 & 44.3 & 2.9 & 61.2 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\lipsum[8-11]
+
+\section{Conclusion}
+Agreement between retrieved passages is an effective calibration signal. We hope that this encourages
+further work on trustworthy retrieval-augmented generation.
+
+\section*{Broader Impact}
+Better calibrated systems can reduce over-reliance on incorrect answers.
+
+\bibliographystyle{plainnat}
+\begin{thebibliography}{4}
+\providecommand{\natexlab}[1]{#1}
+\bibitem[Guo et~al.(2017)Guo, Pleiss, Sun, and Weinberger]{guo2017calibration}
+Chuan Guo, Geoff Pleiss, Yu Sun, and Kilian~Q. Weinberger.
+\newblock On calibration of modern neural networks.
+\newblock In \emph{Proceedings of the 34th International Conference on Machine Learning}, pages 1321--1330, 2017.
+
+\bibitem[Guu et~al.(2020)Guu, Lee, Tung, Pasupat, and Chang]{guu2020realm}
+Kelvin Guu, Kenton Lee, Zora Tung, Panupong Pasupat, and Ming-Wei Chang.
+\newblock {REALM}: Retrieval-augmented language model pre-training.
+\newblock In \emph{International Conference on Machine Learning}, 2020.
+
+\bibitem[Ji et~al.(2023)Ji, Lee, Frieske, Yu, Su, Xu, Ishii, Bang, Madotto, and Fung]{ji2023survey}
+Ziwei Ji, Nayeon Lee, Rita Frieske, Tiezheng Yu, Dan Su, Yan Xu, Etsuko Ishii, Ye~Jin Bang, Andrea Madotto, and Pascale Fung.
+\newblock Survey of hallucination in natural language generation.
+\newblock \emph{ACM Computing Surveys}, 55\penalty0 (12):\penalty0 1--38, 2023.
+
+\bibitem[Lewis et~al.(2020)Lewis, Perez, Piktus, Petroni, Karpukhin, Goyal, K{\"u}ttler, Lewis, Yih, Rockt{\"a}schel, Riedel, and Kiela]{lewis2020rag}
+Patrick Lewis, Ethan Perez, Aleksandra Piktus, Fabio Petroni, Vladimir Karpukhin, Naman Goyal, Heinrich K{\"u}ttler, Mike Lewis, Wen-tau Yih, Tim Rockt{\"a}schel, Sebastian Riedel, and Douwe Kiela.
+\newblock Retrieval-augmented generation for knowledge-intensive {NLP} tasks.
+\newblock In \emph{Advances in Neural Information Processing Systems}, 2020.
+\end{thebibliography}
+
+\appendix
+\section{Proof of Proposition 1}
+\lipsum[12]
+\subsection{Auxiliary Lemma}
+\lipsum[13]
+\end{document}

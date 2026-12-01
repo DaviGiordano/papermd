@@ -1,0 +1,142 @@
+\documentclass[10pt,twocolumn,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{times}
+\usepackage[margin=0.75in,columnsep=0.25in]{geometry}
+\usepackage{amsmath,amssymb,booktabs,graphicx,lipsum,fancyhdr,eso-pic,pgfplots,tikz}
+\usepackage[hidelinks]{hyperref}
+\pgfplotsset{compat=1.16}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[C]{\small Sparse Routing for Tiny Transformers}
+\fancyfoot[C]{\thepage}
+\AddToShipoutPictureBG*{\AtPageLowerLeft{\put(28,250){\rotatebox{90}{\Large\textcolor{gray}{arXiv:2403.01234v2  [cs.LG]  4 Mar 2024}}}}}
+\title{\Large\bfseries Sparse Routing for Tiny Transformers:\\ A Study of Efficient Expert Selection}
+\author{Ada Lovelace$^{1,*}$ \and Alan M. Turing$^{2}$ \and Grace Hopper$^{1,2}$\\[2pt]
+$^{1}$Analytical Engines Institute \quad $^{2}$University of Somewhere\\
+\texttt{\{ada,grace\}@engines.example.org}}
+\date{}
+\begin{document}
+\twocolumn[
+\maketitle
+\thispagestyle{fancy}
+\begin{center}\begin{minipage}{0.85\textwidth}
+\centerline{\bfseries Abstract}\vspace{4pt}
+Mixture-of-experts layers promise large capacity at a small computational price, yet the routing
+decision itself is often the bottleneck in tiny models. We introduce a sparse routing rule that selects
+$k$ experts per token with a single matrix product and show that it preserves accuracy while cutting
+inference cost by more than half. Experiments on two benchmarks confirm that the approach is robust to
+the choice of temperature, and an ablation isolates the contribution of each component of the method.
+\end{minipage}\end{center}\vspace{12pt}
+]
+{\renewcommand{\thefootnote}{\fnsymbol{footnote}}\footnotetext[1]{Equal contribution.}}
+
+\section{Introduction}
+Transformers have become the default architecture for sequence modelling~[1, 2]. Their cost, however,
+grows quickly with width, and practitioners who deploy models on small devices are forced to make
+uncomfortable compromises between quality and latency.\footnote{Code is available at the project page.}
+In this paper we revisit the routing step of mixture-of-experts layers and argue that most of its
+cost is unnecessary. Our key observation is that the gating distribution is extremely peaked in
+practice, so a hard top-$k$ selection loses almost nothing.
+
+Our contributions are as follows:
+\begin{itemize}
+\item We propose a routing rule whose cost is $O(n \log n)$ in the number of experts.
+\item We prove that the rule converges under mild assumptions on the gating temperature.
+\item We release an implementation and evaluate it on two public benchmarks.
+\end{itemize}
+
+\lipsum[1-2]
+
+\section{Related Work}
+\paragraph{Mixture of experts.} Early work on expert mixtures used soft gating over all experts~[3].
+Subsequent approaches introduced sparsity in order to scale the number of experts~[4, 5], which is the
+setting we consider here.
+
+\paragraph{Efficient inference.} Distillation, pruning and quantisation are complementary to our
+approach and can be combined with it in a straightforward manner~[6].
+
+\lipsum[3]
+
+\section{Method}
+\subsection{Problem Setup}
+Let $x \in \mathbb{R}^{d}$ denote a token representation and let $E_1, \dots, E_n$ be experts. The layer
+output is a weighted combination of expert outputs,
+\begin{equation}
+y = \sum_{i=1}^{n} g_i(x)\, E_i(x), \qquad g(x) = \operatorname{softmax}(W x / \tau),
+\end{equation}
+where $\tau > 0$ is a temperature. Evaluating every expert is wasteful when $g$ is peaked.
+
+\subsection{Sparse Routing}
+We keep only the $k$ largest gates and renormalise them. Figure~\ref{fig:curve} shows that accuracy is
+flat for $k \geq 2$, which motivates the choice $k = 2$ used throughout the paper.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.95\linewidth,height=4.2cm,xlabel={Number of experts $k$},ylabel={Accuracy},legend pos=south east]
+\addplot[blue,mark=*,smooth] coordinates {(1,71.2) (2,80.9) (3,81.3) (4,81.2) (6,81.4) (8,81.3)};
+\addplot[red,mark=square*,smooth] coordinates {(1,65.0) (2,74.1) (3,75.0) (4,75.2) (6,75.1) (8,75.3)};
+\legend{GLUE,SQuAD}
+\end{axis}
+\end{tikzpicture}
+\caption{Accuracy as a function of the number of selected experts. Performance saturates quickly.}
+\label{fig:curve}
+\end{figure}
+
+\lipsum[4-5]
+
+\subsection{Complexity}
+Selecting the top-$k$ gates costs $O(n \log k)$ and the expert evaluations cost $O(k d^2)$. The total is
+therefore independent of $n$ up to the cheap selection step, in contrast to dense routing.
+
+\lipsum[6]
+
+\section{Experiments}
+\subsection{Setup}
+We train all models for 100k steps with the same optimiser. Table~\ref{tab:main} reports the main
+results; additional numbers are deferred to the appendix.
+
+\begin{table}[t]
+\caption{Main results on two benchmarks. Cost is relative to the dense baseline.}
+\label{tab:main}
+\centering
+\begin{tabular}{lccc}
+\toprule
+Model & GLUE & SQuAD & Cost \\
+\midrule
+Dense baseline & 81.2 & 75.1 & 1.00 \\
+Random routing & 74.5 & 66.3 & 0.41 \\
+Sparse (ours) & 83.4 & 76.0 & 0.43 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\lipsum[7-9]
+
+\subsection{Ablations}
+Removing the renormalisation step reduces accuracy by two points, while removing the temperature
+schedule has a negligible effect. These findings suggest that the method is robust.
+
+\lipsum[10-12]
+
+\section{Conclusion}
+We presented a simple sparse routing rule for small transformers. It is cheap, easy to implement and
+accurate. Future work will study its interaction with quantisation.
+
+\section*{Acknowledgments}
+We thank the anonymous reviewers for their helpful comments and the Analytical Engines Institute for compute.
+
+\begin{thebibliography}{9}
+\bibitem{a} A. Vaswani, N. Shazeer, N. Parmar, J. Uszkoreit, L. Jones, A. Gomez, L. Kaiser, and I. Polosukhin. Attention is all you need. In \emph{Advances in Neural Information Processing Systems}, 2017.
+\bibitem{b} J. Devlin, M. Chang, K. Lee, and K. Toutanova. BERT: Pre-training of deep bidirectional transformers for language understanding. In \emph{NAACL}, 2019. doi:10.18653/v1/N19-1423.
+\bibitem{c} R. Jacobs, M. Jordan, S. Nowlan, and G. Hinton. Adaptive mixtures of local experts. \emph{Neural Computation}, 3(1):79--87, 1991.
+\bibitem{d} N. Shazeer, A. Mirhoseini, K. Maziarz, A. Davis, Q. Le, G. Hinton, and J. Dean. Outrageously large neural networks: The sparsely-gated mixture-of-experts layer. arXiv preprint arXiv:1701.06538, 2017.
+\bibitem{e} W. Fedus, B. Zoph, and N. Shazeer. Switch transformers: Scaling to trillion parameter models with simple and efficient sparsity. \emph{JMLR}, 2022.
+\bibitem{f} G. Hinton, O. Vinyals, and J. Dean. Distilling the knowledge in a neural network. arXiv preprint arXiv:1503.02531, 2015.
+\end{thebibliography}
+
+\appendix
+\section{Additional Results}
+The appendix reports results with other values of the temperature. The trends match those in the main text.
+
+\lipsum[13]
+\end{document}

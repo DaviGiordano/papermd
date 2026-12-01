@@ -1,0 +1,113 @@
+\documentclass[10pt,twocolumn,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{times}
+\usepackage[top=0.75in,bottom=1in,left=0.625in,right=0.625in,columnsep=0.17in]{geometry}
+\usepackage{amsmath,amssymb,booktabs,graphicx,lipsum,pgfplots,caption}
+\pgfplotsset{compat=1.16}
+\makeatletter
+\renewcommand\thesection{\Roman{section}}
+\renewcommand\thesubsection{\Alph{subsection}}
+\renewcommand\thetable{\Roman{table}}
+\renewcommand{\@seccntformat}[1]{\csname the#1\endcsname.\hspace{0.5em}}
+\renewcommand\section{\@startsection{section}{1}{\z@}{1.5ex plus 1ex}{0.7ex}{\centering\normalsize\scshape}}
+\renewcommand\subsection{\@startsection{subsection}{2}{\z@}{1.2ex plus 1ex}{0.5ex}{\normalsize\itshape}}
+\makeatother
+\captionsetup[figure]{name=Fig.,labelsep=period,font=footnotesize}
+\captionsetup[table]{name=TABLE,labelsep=newline,font={footnotesize,sc},justification=centering}
+\title{\huge Low-Latency Scheduling for Edge Inference Clusters}
+\author{Katherine Johnson, \textit{Member, IEEE}, Dorothy Vaughan, and Mary Jackson\thanks{K. Johnson and D. Vaughan are with the Department of Computing, Langley University. M. Jackson is with Hampton Labs.}}
+\date{}
+\begin{document}
+\maketitle
+\pagestyle{plain}
+\begin{abstract}
+\noindent\textbf{\textit{Abstract}---Edge clusters must serve inference requests under tight latency budgets while the
+load fluctuates by an order of magnitude. We present a scheduler that batches requests adaptively and
+places them using a lightweight cost model. On a testbed of twenty devices the scheduler reduces tail
+latency by 38\% compared with a round-robin baseline, at equal throughput.}
+\end{abstract}
+\noindent\textbf{\textit{Index Terms}---edge computing, scheduling, inference serving, batching.}
+
+\section{Introduction}
+Inference workloads are moving from data centres to the edge~\cite{a,b}. The devices that serve these
+workloads are small and heterogeneous, and the requests they receive are bursty. Meeting a latency target
+therefore requires careful scheduling. \lipsum[1]
+
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.42\linewidth,height=4cm,xlabel={Load (req/s)},ylabel={p99 latency (ms)},legend pos=north west]
+\addplot[blue,mark=*] coordinates {(10,21) (20,24) (40,31) (80,55) (160,140)};
+\addplot[red,mark=x] coordinates {(10,20) (20,22) (40,25) (80,34) (160,71)};
+\legend{Round robin,Ours}
+\end{axis}
+\end{tikzpicture}\hspace{1cm}
+\begin{tikzpicture}
+\begin{axis}[width=0.42\linewidth,height=4cm,xlabel={Batch size},ylabel={Throughput}]
+\addplot[black,mark=o,smooth] coordinates {(1,100) (2,180) (4,300) (8,410) (16,450)};
+\end{axis}
+\end{tikzpicture}
+\caption{Tail latency under increasing load (left) and throughput as a function of the batch size (right). The proposed scheduler degrades gracefully.}
+\end{figure*}
+
+\subsection{Contributions}
+We make three contributions: a cost model, a placement algorithm, and an open testbed. \lipsum[2]
+
+\section{System Model}
+\subsection{Devices and Requests}
+Each device $d$ has a capacity $c_d$ and each request $r$ has a deadline $t_r$. The scheduler minimises
+\begin{equation}
+J = \sum_{r} \max(0, f_r - t_r) + \beta \sum_{d} u_d^2 ,
+\end{equation}
+where $f_r$ is the finish time and $u_d$ the utilisation. \lipsum[3]
+
+\subsection{Batching}
+\lipsum[4]
+
+\begin{table}[t]
+\caption{Testbed Devices}
+\centering
+\begin{tabular}{lrr}
+\toprule
+Device & Count & Memory (GB) \\
+\midrule
+Jetson Nano & 12 & 4 \\
+Jetson Xavier & 6 & 16 \\
+Raspberry Pi 4 & 2 & 8 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Evaluation}
+\lipsum[5-7]
+
+\begin{table*}[t]
+\caption{Latency and Throughput on the Testbed}
+\centering
+\begin{tabular}{lccccc}
+\toprule
+Scheduler & p50 (ms) & p95 (ms) & p99 (ms) & Throughput (req/s) & Deadline misses (\%) \\
+\midrule
+Round robin & 18.2 & 61.0 & 140.3 & 412 & 9.1 \\
+Least loaded & 17.9 & 48.7 & 101.8 & 415 & 5.4 \\
+Ours & 17.5 & 33.2 & 71.4 & 414 & 1.2 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\lipsum[8-12]
+
+\section{Conclusion}
+Adaptive batching with a simple cost model is enough to tame tail latency on edge clusters.
+
+\section*{Acknowledgment}
+The authors thank the testbed operators.
+
+{\footnotesize
+\begin{thebibliography}{9}
+\bibitem{a} M. Satyanarayanan, ``The emergence of edge computing,'' \emph{Computer}, vol. 50, no. 1, pp. 30--39, 2017.
+\bibitem{b} C. Olston \emph{et al.}, ``TensorFlow-Serving: Flexible, high-performance ML serving,'' in \emph{Workshop on ML Systems at NIPS}, 2017.
+\bibitem{c} D. Crankshaw \emph{et al.}, ``Clipper: A low-latency online prediction serving system,'' in \emph{Proc. NSDI}, 2017, pp. 613--627.
+\end{thebibliography}
+}
+\end{document}
